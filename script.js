@@ -26,6 +26,14 @@ function escapeHtml(str) {
   ));
 }
 
+// 全角/半角・大文字/小文字・カタカナ/ひらがなを揃えて部分一致しやすくする
+function normalizeText(str) {
+  return String(str ?? '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
 // 「2026年7月11日」形式の日付を Date に変換
 function parseDate(dateStr) {
   if (!dateStr || dateStr.includes('--')) return new Date(0);
@@ -78,7 +86,9 @@ fetch(JSON_FILE_PATH)
       const city = section.getAttribute('data-city');
       const countSpan = section.querySelector('.city-count');
       if (city && countSpan && cityCounts[city] !== undefined) {
-        countSpan.textContent = `(${cityCounts[city]}件)`;
+        const totalCount = cityCounts[city];
+        section.dataset.totalCount = String(totalCount);
+        countSpan.textContent = `(${totalCount}件)`;
       }
     });
 
@@ -112,6 +122,7 @@ fetch(JSON_FILE_PATH)
         this.setAttribute('data-shop', shopId);
         this.setAttribute('data-tags', rawTags);
         this.setAttribute('data-genre', toGenreArray(shop.genre).join('|'));
+        this.setAttribute('data-name', normalizeText(shop.name));
 
         const photo = getMainPhoto(shop);
         const imageHtml = photo
@@ -161,11 +172,15 @@ fetch(JSON_FILE_PATH)
 
 /* ---------- 絞り込み機能 ---------- */
 // ・特製タグどうし、ジャンルどうしは「どれか1つでも該当」（OR）
-// ・特製タグとジャンルを両方選んだときは「両方に該当」（AND）
+// ・特製タグとジャンル、店舗名検索を組み合わせたときは「すべてに該当」（AND）
 function initTagFilters() {
   const activeTags = new Set();
   const activeGenres = new Set();
+  let searchQuery = '';
+
   const status = document.getElementById('filter-status');
+  const searchInput = document.getElementById('search-input');
+  const clearButton = document.getElementById('btn-search-clear');
 
   function matchesGenre(card, keyword) {
     const genres = (card.getAttribute('data-genre') || '').split('|');
@@ -177,22 +192,36 @@ function initTagFilters() {
 
   function applyFilter() {
     const cards = document.querySelectorAll('.shop-card');
-    const filtering = activeTags.size > 0 || activeGenres.size > 0;
+    const query = normalizeText(searchQuery.trim());
+    const filtering = activeTags.size > 0 || activeGenres.size > 0 || query.length > 0;
     let visibleCount = 0;
 
     cards.forEach(card => {
       const cardTags = (card.getAttribute('data-tags') || '').split(',').map(t => t.trim());
       const tagOk = activeTags.size === 0 || [...activeTags].some(t => cardTags.includes(t));
       const genreOk = activeGenres.size === 0 || [...activeGenres].some(k => matchesGenre(card, k));
-      const show = tagOk && genreOk;
+      const shopName = card.getAttribute('data-name') || '';
+      const nameOk = query.length === 0 || shopName.includes(query);
+
+      const show = tagOk && genreOk && nameOk;
       card.hidden = !show;
       if (show) visibleCount++;
     });
 
-    // 該当するお店が1つもないエリアは、見出しごと隠す
+    // 該当するお店が1つもないエリアは、見出しごと隠す＆エリアごとの件数表示を更新
     document.querySelectorAll('.area-section').forEach(section => {
-      const hasVisible = section.querySelector('.shop-card:not([hidden])');
-      section.hidden = filtering && !hasVisible;
+      const areaVisibleCount = section.querySelectorAll('.shop-card:not([hidden])').length;
+      const totalCount = Number(section.dataset.totalCount || 0);
+      const countSpan = section.querySelector('.city-count');
+
+      section.hidden = filtering && areaVisibleCount === 0;
+
+      if (countSpan && totalCount > 0) {
+        countSpan.textContent = filtering
+          ? `(${areaVisibleCount}件/${totalCount}件)`
+          : `(${totalCount}件)`;
+      }
+
       const grid = section.querySelector('.shop-grid');
       if (grid) grid.scrollLeft = 0;
     });
@@ -208,6 +237,24 @@ function initTagFilters() {
         status.textContent = '';
       }
     }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      applyFilter();
+    });
+  }
+
+  if (clearButton) {
+    clearButton.addEventListener('click', () => {
+      searchQuery = '';
+      if (searchInput) {
+        searchInput.value = '';
+        searchInput.focus();
+      }
+      applyFilter();
+    });
   }
 
   document.querySelectorAll('.btn-tag').forEach(button => {
@@ -235,6 +282,8 @@ function initTagFilters() {
     resetButton.addEventListener('click', () => {
       activeTags.clear();
       activeGenres.clear();
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
       document.querySelectorAll('.btn-tag').forEach(button => {
         button.classList.remove('active');
         button.setAttribute('aria-pressed', 'false');
