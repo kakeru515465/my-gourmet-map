@@ -678,6 +678,38 @@
             }
         ]
     },
+    "sapporo_akahoshi": {
+        "name": "らーめん サッポロ赤星",
+        "city": "札幌市",
+        "genre": ["ラーメン"],
+        "tags": "",
+        "url": "",
+        "map": "https://maps.app.goo.gl/mq5benFJ7m6svGQv5",
+        "history": [
+            {
+                "date": "2026年12月5日",
+                "menu": "塩ラーメン,豚バラ正油ごはん",
+                "comment": "★その時の感想・思い出",
+                "photos": ["images/札幌市/らーめん サッポロ赤星_2026年12月5日.jpg"]
+            }
+        ]
+    },
+    "menya_sho_sapporo": {
+        "name": "麺屋翔 札幌店",
+        "city": "札幌市",
+        "genre": ["ラーメン"],
+        "tags": "",
+        "url": "https://menya-sho.co.jp/",
+        "map": "https://maps.app.goo.gl/vnS3uRD2qxwie48m6",
+        "history": [
+            {
+                "date": "2026年12月5日",
+                "menu": "特製塩ラーメン",
+                "comment": "★その時の感想・思い出",
+                "photos": ["images/札幌市/麺屋翔 札幌店_2026年12月5日.jpg"]
+            }
+        ]
+    },
     "atsubetsu_yamatonoken": {
         "name": "厚別大和軒",
         "city": "札幌市",
