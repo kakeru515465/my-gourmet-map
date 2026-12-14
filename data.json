@@ -678,6 +678,38 @@
             }
         ]
     },
+    "ramen_mokuren": {
+        "name": "らーめん木蓮",
+        "city": "札幌市",
+        "genre": ["ラーメン"],
+        "tags": "",
+        "url": "",
+        "map": "https://maps.app.goo.gl/wkZyumqphBk4B81m6",
+        "history": [
+            {
+                "date": "2026年12月13日",
+                "menu": "みそラーメン",
+                "comment": "★その時の感想・思い出",
+                "photos": ["images/札幌市/らーめん木蓮_2026年12月13日.jpg"]
+            }
+        ]
+    },
+    "ramen_sakurajima_nishino": {
+        "name": "ラーメン櫻島 西野本店",
+        "city": "札幌市",
+        "genre": ["ラーメン"],
+        "tags": "",
+        "url": "",
+        "map": "https://maps.app.goo.gl/vXrYejLURFfZAdYw5",
+        "history": [
+            {
+                "date": "2026年12月13日",
+                "menu": "櫻島ラーメン",
+                "comment": "★その時の感想・思い出",
+                "photos": ["images/札幌市/ラーメン櫻島 西野本店_2026年12月13日.jpg"]
+            }
+        ]
+    },
     "sapporo_akahoshi": {
         "name": "らーめん サッポロ赤星",
         "city": "札幌市",
